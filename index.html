@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOX-BIT · Descargas</title>
+  <meta name="description" content="Software gratuito creado por DOX-BIT.">
+  <link rel="icon" href="img/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <canvas id="particulas" aria-hidden="true"></canvas>
+  <div class="fondo-rejilla" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="cabecera">
+    <div class="contenedor cabecera-fila">
+      <a href="#" class="logo">
+        <img src="img/logo.jpg" alt="" class="logo-mini" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'💀',className:'logo-mini'}))">
+        <span id="nombre-sitio">DOX-BIT</span>
+      </a>
+      <nav>
+        <a href="#programas" data-i18n="nav_programas">// Programas</a>
+        <a href="#sobre-mi" data-i18n="nav_sobre">// Sobre mí</a>
+        <div class="idiomas">
+          <button id="boton-idioma" class="boton-idioma" aria-haspopup="true" aria-expanded="false">
+            <span id="bandera-actual"></span><span id="codigo-actual">ES</span><span class="flecha">▾</span>
+          </button>
+          <ul id="menu-idiomas" class="menu-idiomas" role="menu" hidden></ul>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="contenedor hero-fila">
+      <div class="hero-texto">
+        <p class="etiqueta"><span class="punto"></span> <span data-i18n="online">SISTEMA EN LÍNEA</span> · <span id="contador">0</span> <span data-i18n="programas">PROGRAMAS</span></p>
+        <h1 id="titulo-hero" data-text="DOX-BIT">DOX-BIT</h1>
+        <p id="subtitulo-hero" class="subtitulo"></p>
+        <div class="hero-acciones">
+          <a href="#programas" class="boton boton-principal" data-i18n="acceder">▶ Acceder al arsenal</a>
+          <div class="buscador-caja">
+            <input type="search" id="buscador" placeholder="BUSCAR PROGRAMA_" aria-label="Buscar programa" data-i18n-placeholder="buscar" data-i18n-aria="buscar_aria">
+          </div>
+        </div>
+      </div>
+      <div class="hero-logo">
+        <div class="radar"></div>
+        <div class="anillo anillo-1"></div>
+        <div class="anillo anillo-2"></div>
+        <img src="img/logo.jpg" alt="Logo DOX-BIT" onerror="this.replaceWith(Object.assign(document.createElement('div'),{textContent:'💀',className:'logo-sustituto'}))">
+        <span class="esquina e1"></span><span class="esquina e2"></span><span class="esquina e3"></span><span class="esquina e4"></span>
+        <span class="dato-hud d1">SYS.ID // 0x0D0X</span>
+        <span class="dato-hud d2"><span data-i18n="estado">ESTADO:</span> <b data-i18n="activo">ACTIVO</b></span>
+      </div>
+    </div>
+    <div class="suelo" aria-hidden="true"></div>
+  </section>
+
+  <div class="cinta" aria-hidden="true"><div class="cinta-pista" id="cinta"></div></div>
+
+  <main class="contenedor" id="programas">
+    <div class="titulo-seccion">
+      <h2 data-i18n="arsenal">Arsenal de software</h2>
+      <span class="linea"></span>
+    </div>
+    <div class="filtros" id="filtros"></div>
+    <div class="rejilla" id="rejilla"></div>
+    <p class="vacio" id="vacio" hidden></p>
+  </main>
+
+  <section class="contenedor sobre-mi" id="sobre-mi">
+    <div class="titulo-seccion">
+      <h2 data-i18n="sobre">Sobre mí</h2>
+      <span class="linea"></span>
+    </div>
+    <div class="terminal">
+      <div class="terminal-barra"><span></span><span></span><span></span> dox-bit@sistema:~</div>
+      <p><span class="prompt">$</span> <span data-i18n="cmd_cat">cat sobre_mi.txt</span></p>
+      <p id="texto-sobre-mi"></p>
+      <p><span class="prompt">$</span> <a id="enlace-github" href="#" target="_blank" rel="noopener" data-i18n="cmd_github">abrir github --perfil</a><span class="cursor">█</span></p>
+    </div>
+  </section>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© <span id="anio"></span> <span id="nombre-pie">DOX-BIT</span> · <span data-i18n="pie">TODOS LOS SISTEMAS OPERATIVOS</span></p>
+    </div>
+  </footer>
+
+  <dialog id="detalle">
+    <button class="cerrar" id="cerrar" aria-label="Cerrar" data-i18n-aria="cerrar">✕</button>
+    <div id="detalle-contenido"></div>
+  </dialog>
+
+  <script src="js/idiomas.js"></script>
+  <script src="js/programas.js"></script>
+  <script src="js/github.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
