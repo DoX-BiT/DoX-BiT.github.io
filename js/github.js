@@ -2,7 +2,7 @@
 // No necesitas editar este archivo.
 window.cargarDesdeGithub = async function (usuario) {
   const API = "https://api.github.com";
-  const CLAVE = `doxbit-cache-v2-${usuario.toLowerCase()}`;
+  const CLAVE = `doxbit-cache-v3-${usuario.toLowerCase()}`;
   const DURACION = 30 * 60 * 1000; // guarda los datos 30 minutos para no gastar el límite de GitHub
 
   try {
@@ -69,12 +69,47 @@ window.cargarDesdeGithub = async function (usuario) {
       .map((l) => l.replace(/^[-*•]\s+/, "").replace(/\*\*|`/g, ""))
       .slice(0, 6);
 
-  const nombreBonito = (n) => n.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  // Imagen de la aplicación: la primera del README (sin contar insignias);
+  // si no hay, la primera imagen que haya en el repositorio.
+  const esImagen = (p) => /\.(png|jpe?g|gif|webp)(\?|#|$)/i.test(p);
+  const esInsignia = (u) => /shields\.io|badge|badgen|travis-ci|codecov|\.svg(\?|#|$)/i.test(u);
+  const rutaRaw = (r, ruta) =>
+    `https://raw.githubusercontent.com/${r.full_name}/${r.default_branch}/${ruta.split("/").map(encodeURIComponent).join("/")}`;
+
+  async function imagenDe(r) {
+    try {
+      const readme = await pedir(`${API}/repos/${r.full_name}/readme`);
+      const bytes = Uint8Array.from(atob(readme.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+      const texto = new TextDecoder().decode(bytes);
+      const carpeta = readme.path.includes("/") ? readme.path.replace(/[^/]*$/, "") : "";
+      const enlaces = [...texto.matchAll(/!\[[^\]]*\]\(\s*<?([^)>]+?)>?(?:\s+["'][^"']*["'])?\s*\)|<img[^>]*?\ssrc\s*=\s*["']([^"']+)["']/gi)]
+        .map((m) => (m[1] || m[2]).trim())
+        .filter((u) => u && !esInsignia(u));
+      if (enlaces.length) {
+        const u = enlaces[0];
+        if (/^https?:\/\//i.test(u)) return u.replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\//, "https://raw.githubusercontent.com/$1/");
+        const limpia = decodeURIComponent(u.replace(/^\.?\//, ""));
+        return rutaRaw(r, u.startsWith("/") ? limpia : carpeta + limpia);
+      }
+    } catch {}
+    try {
+      const arbol = await pedir(`${API}/repos/${r.full_name}/git/trees/${r.default_branch}?recursive=1`);
+      const img = (arbol.tree || []).find((f) => f.type === "blob" && esImagen(f.path) && !/(^|\/)icon\.png$/i.test(f.path));
+      if (img) return rutaRaw(r, img.path);
+    } catch {}
+    return "";
+  }
+
+  const nombreBonito =(n) => n.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
   const programas = await Promise.all(
     repos.map(async (r) => {
       let rel = null;
-      try { rel = (await pedir(`${API}/repos/${r.full_name}/releases?per_page=1`))[0] || null; } catch {}
+      const [releases, imagen] = await Promise.all([
+        pedir(`${API}/repos/${r.full_name}/releases?per_page=1`).catch(() => []),
+        imagenDe(r),
+      ]);
+      rel = releases[0] || null;
       const archivos = rel?.assets || [];
       const archivo = elegirArchivo(archivos);
       const temas = (r.topics || []).filter((t) => t !== "ocultar");
@@ -82,6 +117,7 @@ window.cargarDesdeGithub = async function (usuario) {
         nombre: nombreBonito(r.name),
         icono: `https://raw.githubusercontent.com/${r.full_name}/${r.default_branch}/icon.png`,
         iconoAlt: emojis[r.language] || "📦",
+        imagen,
         version: rel ? rel.tag_name.replace(/^v/i, "") : "",
         fecha: (rel?.published_at || r.pushed_at || "").slice(0, 10),
         categoria: temas[0] ? nombreBonito(temas[0]) : r.language || "Software",

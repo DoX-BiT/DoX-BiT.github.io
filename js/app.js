@@ -144,6 +144,7 @@
         ({ p, i }) => `
       <article class="tarjeta revelar" data-id="#${String(i + 1).padStart(3, "0")}">
         <div class="brillo"></div>
+        ${p.imagen ? `<button class="captura" data-i="${i}" aria-label="${esc(t("detalles"))}: ${esc(p.nombre)}"><img src="${esc(p.imagen)}" alt="" loading="lazy" onerror="this.parentElement.remove()"></button>` : ""}
         <div class="tarjeta-cabeza">
           <div class="icono">${icono(p)}</div>
           <div>
@@ -201,6 +202,7 @@
         <div class="icono grande">${icono(p)}</div>
         <div><h3>${esc(p.nombre)}</h3><span class="meta">${esc(tr(p.categoria))}</span></div>
       </div>
+      ${p.imagen ? `<a class="captura-grande" href="${esc(p.imagen)}" target="_blank" rel="noopener"><img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" onerror="this.parentElement.remove()"></a>` : ""}
       <p>${esc(tr(p.descripcion) || resumen(p))}</p>
       <dl class="datos">
         <div><dt>${esc(t("version"))}</dt><dd>${esc(p.version || "—")}</dd></div>
