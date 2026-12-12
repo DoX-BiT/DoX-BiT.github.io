@@ -325,7 +325,7 @@
       caja.appendChild(div);
       const texto = lineas[i++];
       let n = 0;
-      const letra = () => { div.textContent = texto.slice(0, ++n); if (n < texto.length) setTimeout(letra, 18); else setTimeout(siguiente, 260); };
+      const letra = () => { div.textContent = texto.slice(0, ++n); if (n < texto.length) setTimeout(letra, 14); else setTimeout(siguiente, 200); };
       letra();
     };
     setTimeout(siguiente, 300);
@@ -337,16 +337,19 @@
     document.body.classList.remove("con-entrada");
     setTimeout(() => entrada.remove(), 800);
   }
+  // Intro automática: se va sola; un clic o una tecla la salta (y ese clic activa la música)
+  const DURACION_INTRO = sinMovimiento ? 1500 : 3600;
   if (entrada) {
-    $("boton-entrar").addEventListener("click", entrar);
-    addEventListener("keydown", (e) => { if (entrada.isConnected && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); entrar(); } });
+    entrada.style.setProperty("--duracion-intro", `${DURACION_INTRO}ms`);
+    entrada.addEventListener("click", entrar);
+    addEventListener("keydown", () => { if (entrada.isConnected) entrar(); });
   }
 
   // ---------- Arranque ----------
   aplicarTextos();
   actualizarSonido();
-  if (entrada) { escribirConsola(); $("boton-entrar").focus(); }
-  else sonar();
+  sonar();
+  if (entrada) { escribirConsola(); setTimeout(entrar, DURACION_INTRO + 200); }
   const extra = typeof PROGRAMAS !== "undefined" ? PROGRAMAS : [];
   if (automatico) {
     $("rejilla").innerHTML = `<p class="cargando">${esc(t("cargando"))}<span class="cursor">█</span></p>`;

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/estilos.css?v=6">
 </head>
 <body class="con-entrada">
-  <!-- Pantalla de entrada: al pulsar el botón arranca la música -->
+  <!-- Intro automática: desaparece sola en unos segundos (un clic la salta) -->
   <div id="entrada" class="entrada" role="dialog" aria-modal="true" aria-label="DOX-BIT">
     <div class="entrada-centro">
       <div class="entrada-logo">
@@ -21,8 +21,7 @@
       </div>
       <div class="entrada-titulo" data-text="DOX-BIT">DOX-BIT</div>
       <div class="entrada-consola" id="entrada-consola" aria-live="polite"></div>
-      <button id="boton-entrar" class="boton boton-principal entrada-boton" data-i18n="entrar">▶ ENTRAR AL SISTEMA</button>
-      <p class="entrada-nota" data-i18n="entrada_nota">🔊 EXPERIENCIA CON SONIDO</p>
+      <div class="entrada-carga" aria-hidden="true"><span></span></div>
     </div>
   </div>
   <canvas id="particulas" aria-hidden="true"></canvas>

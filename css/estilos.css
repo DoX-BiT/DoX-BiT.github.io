@@ -179,6 +179,11 @@ body.con-entrada { overflow: hidden; }
 .entrada-boton { font-size: .9rem; padding: 1.05rem 2rem; animation: llamada 1.8s ease-in-out infinite; }
 @keyframes llamada { 50% { box-shadow: 0 0 40px rgba(255, 43, 43, .95), 0 0 80px rgba(255, 43, 43, .35); } }
 .entrada-nota { font-family: var(--tecno); font-size: .65rem; letter-spacing: 3px; color: var(--gris); margin-top: 1rem; }
+/* Barra de carga de la intro automática */
+.entrada-carga { width: min(360px, 86vw); height: 4px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 43, 43, .35); overflow: hidden; }
+.entrada-carga span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--rojo), var(--cian)); box-shadow: 0 0 12px var(--rojo); animation: cargar var(--duracion-intro, 3.6s) linear forwards; }
+@keyframes cargar { to { width: 100%; } }
+.entrada { cursor: pointer; }
 /* Salida: se apaga como una pantalla de tubo */
 .entrada.saliendo { animation: apagar .75s cubic-bezier(.7, 0, .3, 1) forwards; pointer-events: none; }
 @keyframes apagar {
