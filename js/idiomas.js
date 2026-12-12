@@ -38,6 +38,9 @@ const TEXTOS = {
     sin_desc: "Sin descripción todavía.",
     cerrar: "Cerrar",
     idioma: "Idioma",
+    silenciar: "Silenciar música",
+    activar: "Activar música",
+    volumen: "Volumen",
   },
   en: {
     nombre: "English", codigo: "en", locale: "en-US",
@@ -73,6 +76,9 @@ const TEXTOS = {
     sin_desc: "No description yet.",
     cerrar: "Close",
     idioma: "Language",
+    silenciar: "Mute music",
+    activar: "Unmute music",
+    volumen: "Volume",
   },
   pt: {
     nombre: "Português (BR)", codigo: "pt-BR", locale: "pt-BR",
@@ -108,6 +114,9 @@ const TEXTOS = {
     sin_desc: "Sem descrição ainda.",
     cerrar: "Fechar",
     idioma: "Idioma",
+    silenciar: "Silenciar música",
+    activar: "Ativar música",
+    volumen: "Volume",
   },
 };
 

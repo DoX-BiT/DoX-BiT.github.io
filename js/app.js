@@ -78,6 +78,7 @@
     if ($("detalle").open) $("detalle").close();
     categoria = null;
     aplicarTextos();
+    actualizarSonido();
     pintarFiltros();
     pintar();
   }
@@ -256,8 +257,64 @@
   medir();
   if (!sinMovimiento) dibujar();
 
+  // ---------- Música ----------
+  // Los navegadores no dejan sonar música hasta que el visitante toca la página,
+  // así que se intenta al abrir y, si se bloquea, empieza con el primer clic o tecla.
+  const audio = $("musica"), sonido = $("sonido"), botonSonido = $("boton-sonido"), barra = $("volumen");
+  const leer = (k, def) => { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch { return def; } };
+  const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  let silenciado = leer("doxbit-silencio", "0") === "1";
+  let volumen = Math.min(100, Math.max(0, parseInt(leer("doxbit-volumen", "35"), 10) || 0));
+
+  function actualizarSonido() {
+    const mudo = silenciado || volumen === 0;
+    sonido.classList.toggle("silenciado", mudo);
+    sonido.classList.toggle("sonando", !mudo && !audio.paused);
+    sonido.classList.toggle("esperando", !mudo && audio.paused);
+    botonSonido.setAttribute("aria-label", t(mudo ? "activar" : "silenciar"));
+    botonSonido.title = t(mudo ? "activar" : "silenciar");
+    barra.setAttribute("aria-label", t("volumen"));
+    barra.value = volumen;
+    barra.style.setProperty("--nivel", `${volumen}%`);
+    $("volumen-valor").textContent = volumen;
+  }
+  function sonar() {
+    if (silenciado || volumen === 0) return;
+    audio.volume = volumen / 100;
+    audio.play().then(actualizarSonido).catch(() => {}); // bloqueado: esperamos al primer clic
+  }
+  const primerToque = (e) => {
+    if (e.target.closest && e.target.closest("#sonido")) return; // el altavoz tiene su propia lógica
+    sonar();
+    ["pointerdown", "keydown", "touchstart"].forEach((ev) => removeEventListener(ev, primerToque, true));
+  };
+  ["pointerdown", "keydown", "touchstart"].forEach((ev) => addEventListener(ev, primerToque, true));
+
+  botonSonido.addEventListener("click", () => {
+    if (volumen === 0) { volumen = 35; silenciado = false; }
+    else if (!silenciado && audio.paused) silenciado = false; // estaba bloqueada: la arrancamos
+    else silenciado = !silenciado;
+    guardar("doxbit-silencio", silenciado ? "1" : "0");
+    guardar("doxbit-volumen", volumen);
+    if (silenciado) audio.pause(); else sonar();
+    actualizarSonido();
+  });
+  barra.addEventListener("input", () => {
+    volumen = +barra.value;
+    audio.volume = volumen / 100;
+    if (volumen > 0 && silenciado) silenciado = false;
+    guardar("doxbit-volumen", volumen);
+    guardar("doxbit-silencio", silenciado ? "1" : "0");
+    if (volumen === 0) audio.pause(); else if (audio.paused) sonar();
+    actualizarSonido();
+  });
+  audio.addEventListener("play", actualizarSonido);
+  audio.addEventListener("pause", actualizarSonido);
+
   // ---------- Arranque ----------
   aplicarTextos();
+  actualizarSonido();
+  sonar();
   const extra = typeof PROGRAMAS !== "undefined" ? PROGRAMAS : [];
   if (automatico) {
     $("rejilla").innerHTML = `<p class="cargando">${esc(t("cargando"))}<span class="cursor">█</span></p>`;

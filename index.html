@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css?v=4">
+  <link rel="stylesheet" href="css/estilos.css?v=5">
 </head>
 <body>
   <canvas id="particulas" aria-hidden="true"></canvas>
@@ -31,6 +31,20 @@
           </button>
           <ul id="menu-idiomas" class="menu-idiomas" role="menu" hidden></ul>
         </div>
+        <div class="sonido" id="sonido">
+          <button id="boton-sonido" class="boton-sonido" aria-label="Silenciar música">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="altavoz" d="M3 9.5h4l5-4.5v14l-5-4.5H3z"/>
+              <g class="ondas"><path d="M15.5 9a4.5 4.5 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></g>
+              <g class="equis"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g>
+            </svg>
+          </button>
+          <div class="panel-volumen">
+            <input type="range" id="volumen" min="0" max="100" value="35" aria-label="Volumen">
+            <span id="volumen-valor">35</span>
+          </div>
+        </div>
+        <audio id="musica" src="audio/musica.mp3" loop preload="auto"></audio>
       </nav>
     </div>
   </header>
@@ -97,9 +111,9 @@
     <div id="detalle-contenido"></div>
   </dialog>
 
-  <script src="js/idiomas.js?v=4"></script>
-  <script src="js/programas.js?v=4"></script>
-  <script src="js/github.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/idiomas.js?v=5"></script>
+  <script src="js/programas.js?v=5"></script>
+  <script src="js/github.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>
