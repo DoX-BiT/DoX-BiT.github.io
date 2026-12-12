@@ -330,9 +330,11 @@
     };
     setTimeout(siguiente, 300);
   }
+  const sonidoIntro = $("sonido-intro");
   function entrar() {
     if (!entrada || entrada.classList.contains("saliendo")) return;
-    sonar();
+    if (sonidoIntro && !sonidoIntro.paused) sonidoIntro.pause(); // si se salta la intro, se corta su sonido
+    sonar(); // al abrirse la web empieza la canción
     entrada.classList.add("saliendo");
     document.body.classList.remove("con-entrada");
     setTimeout(() => entrada.remove(), 800);
@@ -345,11 +347,27 @@
     addEventListener("keydown", () => { if (entrada.isConnected) entrar(); });
   }
 
+  // Intro: suena su efecto; la web se abre cuando han terminado la barra de carga y el sonido
+  function iniciarIntro() {
+    escribirConsola();
+    let tiempoCumplido = false, sonidoSonando = false;
+    setTimeout(() => { tiempoCumplido = true; if (!sonidoSonando) entrar(); }, DURACION_INTRO + 200);
+    if (!sonidoIntro || silenciado || volumen === 0) return;
+    sonidoIntro.volume = volumen / 100;
+    sonidoIntro.play()
+      .then(() => {
+        sonidoSonando = true;
+        sonidoIntro.addEventListener("ended", () => { sonidoSonando = false; if (tiempoCumplido) entrar(); }, { once: true });
+        setTimeout(entrar, 10000); // por seguridad, nunca más de 10 s
+      })
+      .catch(() => {}); // el navegador lo bloqueó: la intro sigue en silencio
+  }
+
   // ---------- Arranque ----------
   aplicarTextos();
   actualizarSonido();
-  sonar();
-  if (entrada) { escribirConsola(); setTimeout(entrar, DURACION_INTRO + 200); }
+  if (entrada) iniciarIntro();
+  else sonar();
   const extra = typeof PROGRAMAS !== "undefined" ? PROGRAMAS : [];
   if (automatico) {
     $("rejilla").innerHTML = `<p class="cargando">${esc(t("cargando"))}<span class="cursor">█</span></p>`;
