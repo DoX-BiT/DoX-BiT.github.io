@@ -311,10 +311,42 @@
   audio.addEventListener("play", actualizarSonido);
   audio.addEventListener("pause", actualizarSonido);
 
+  // ---------- Pantalla de entrada ----------
+  // El clic en "Entrar" es el permiso que el navegador necesita para que suene la música.
+  const entrada = $("entrada");
+  function escribirConsola() {
+    const lineas = t("consola") || [], caja = $("entrada-consola");
+    if (sinMovimiento) { caja.innerHTML = lineas.map((l) => `<div>${esc(l)}</div>`).join(""); return; }
+    let i = 0;
+    const siguiente = () => {
+      if (i >= lineas.length || !entrada.isConnected) return;
+      const div = document.createElement("div");
+      if (i === lineas.length - 1) div.className = "ok";
+      caja.appendChild(div);
+      const texto = lineas[i++];
+      let n = 0;
+      const letra = () => { div.textContent = texto.slice(0, ++n); if (n < texto.length) setTimeout(letra, 18); else setTimeout(siguiente, 260); };
+      letra();
+    };
+    setTimeout(siguiente, 300);
+  }
+  function entrar() {
+    if (!entrada || entrada.classList.contains("saliendo")) return;
+    sonar();
+    entrada.classList.add("saliendo");
+    document.body.classList.remove("con-entrada");
+    setTimeout(() => entrada.remove(), 800);
+  }
+  if (entrada) {
+    $("boton-entrar").addEventListener("click", entrar);
+    addEventListener("keydown", (e) => { if (entrada.isConnected && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); entrar(); } });
+  }
+
   // ---------- Arranque ----------
   aplicarTextos();
   actualizarSonido();
-  sonar();
+  if (entrada) { escribirConsola(); $("boton-entrar").focus(); }
+  else sonar();
   const extra = typeof PROGRAMAS !== "undefined" ? PROGRAMAS : [];
   if (automatico) {
     $("rejilla").innerHTML = `<p class="cargando">${esc(t("cargando"))}<span class="cursor">█</span></p>`;

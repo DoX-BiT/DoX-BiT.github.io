@@ -40,6 +40,9 @@ const TEXTOS = {
     idioma: "Idioma",
     silenciar: "Silenciar música",
     activar: "Activar música",
+    entrar: "▶ ENTRAR AL SISTEMA",
+    entrada_nota: "🔊 EXPERIENCIA CON SONIDO",
+    consola: ["> INICIANDO NÚCLEO DOX-BIT...", "> CARGANDO ARSENAL DE SOFTWARE...", "> ENLACE CON GITHUB ESTABLECIDO", "> SISTEMA LISTO_"],
     volumen: "Volumen",
   },
   en: {
@@ -78,6 +81,9 @@ const TEXTOS = {
     idioma: "Language",
     silenciar: "Mute music",
     activar: "Unmute music",
+    entrar: "▶ ENTER THE SYSTEM",
+    entrada_nota: "🔊 BEST WITH SOUND",
+    consola: ["> BOOTING DOX-BIT CORE...", "> LOADING SOFTWARE ARSENAL...", "> GITHUB LINK ESTABLISHED", "> SYSTEM READY_"],
     volumen: "Volume",
   },
   pt: {
@@ -116,6 +122,9 @@ const TEXTOS = {
     idioma: "Idioma",
     silenciar: "Silenciar música",
     activar: "Ativar música",
+    entrar: "▶ ENTRAR NO SISTEMA",
+    entrada_nota: "🔊 EXPERIÊNCIA COM SOM",
+    consola: ["> INICIANDO NÚCLEO DOX-BIT...", "> CARREGANDO ARSENAL DE SOFTWARE...", "> CONEXÃO COM GITHUB ESTABELECIDA", "> SISTEMA PRONTO_"],
     volumen: "Volume",
   },
 };
