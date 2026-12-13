@@ -374,7 +374,7 @@ body.con-entrada { overflow: hidden; }
 .retrato-escaneo {
   position: absolute; left: 3px; right: 3px; top: -25%; height: 22%; pointer-events: none;
   background: linear-gradient(180deg, transparent, rgba(56, 240, 216, .32) 70%, rgba(56, 240, 216, .9) 98%, transparent);
-  mix-blend-mode: screen; animation: escanear 5.5s linear infinite;
+  mix-blend-mode: screen; animation: escanear 10s linear infinite;
 }
 .retrato:hover .retrato-marco img { animation: foto-glitch-rapido .45s steps(1) 2; }
 .esq { position: absolute; width: 24px; height: 24px; border: 2px solid var(--cian); }
