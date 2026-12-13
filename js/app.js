@@ -157,6 +157,7 @@
         <div class="tarjeta-pie">
           ${botonDescarga(p, t("descargar"))}
           <button class="boton boton-secundario" data-i="${i}">${esc(t("detalles"))}</button>
+          ${p.pdf ? `<button class="boton boton-pdf" data-pdf="${i}" title="${esc(p.pdf.nombre)}">▤ PDF</button>` : ""}
         </div>
       </article>`
       )
@@ -194,6 +195,8 @@
 
   // ---------- Ventana de detalles ----------
   $("rejilla").addEventListener("click", (e) => {
+    const bp = e.target.closest("[data-pdf]");
+    if (bp) { abrirPdf(programas[bp.dataset.pdf]); return; }
     const b = e.target.closest("[data-i]");
     if (!b) return;
     const p = programas[b.dataset.i];
@@ -220,6 +223,92 @@
   });
   $("cerrar").addEventListener("click", () => $("detalle").close());
   $("detalle").addEventListener("click", (e) => { if (e.target === $("detalle")) $("detalle").close(); });
+
+  // ---------- Visor de PDF (PDF.js, se carga solo al abrir un PDF) ----------
+  const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
+  let pdfjs = null, docPdf = null, zoomPdf = 1, turnoPdf = 0;
+  const visor = $("visor-pdf"), hojas = $("visor-hojas");
+
+  async function abrirPdf(p) {
+    const turno = ++turnoPdf;
+    $("visor-titulo").textContent = `▤ ${p.pdf.nombre}`;
+    $("visor-descargar").href = p.pdf.url;
+    $("visor-pagina").textContent = "";
+    zoomPdf = 1;
+    $("visor-zoom").textContent = "100%";
+    hojas.innerHTML = `<div class="visor-carga"><span>${esc(t("pdf_cargando"))}</span><div class="visor-progreso"><i id="visor-progreso"></i></div><b id="visor-porcentaje">0%</b></div>`;
+    visor.showModal();
+    try {
+      if (!pdfjs) {
+        pdfjs = await import(PDFJS + "pdf.min.mjs");
+        pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.mjs";
+      }
+      const tarea = pdfjs.getDocument({ url: p.pdf.url });
+      tarea.onProgress = ({ loaded, total }) => {
+        if (!total || turno !== turnoPdf) return;
+        const pc = Math.min(100, Math.round((loaded / total) * 100));
+        const barra = $("visor-progreso"), num = $("visor-porcentaje");
+        if (barra) barra.style.width = pc + "%";
+        if (num) num.textContent = pc + "%";
+      };
+      const doc = await tarea.promise;
+      if (turno !== turnoPdf) return;
+      docPdf = doc;
+      await pintarPdf();
+    } catch {
+      if (turno !== turnoPdf) return;
+      hojas.innerHTML = `<div class="visor-carga"><span>${esc(t("pdf_error"))}</span><a class="boton boton-principal" href="${esc(p.pdf.url)}" download>⬇ ${esc(t("pdf_descargar"))}</a></div>`;
+    }
+  }
+
+  async function pintarPdf() {
+    const turno = turnoPdf, doc = docPdf;
+    hojas.innerHTML = "";
+    const ancho = Math.min(hojas.clientWidth - 32, 900) * zoomPdf;
+    const ppp = Math.min(devicePixelRatio || 1, 2);
+    for (let n = 1; n <= doc.numPages; n++) {
+      const pag = await doc.getPage(n);
+      if (turno !== turnoPdf || doc !== docPdf) return;
+      const escala = ancho / pag.getViewport({ scale: 1 }).width;
+      const vista = pag.getViewport({ scale: escala * ppp });
+      const hoja = document.createElement("div");
+      hoja.className = "visor-hoja";
+      hoja.dataset.n = n;
+      const lienzo = document.createElement("canvas");
+      lienzo.width = vista.width; lienzo.height = vista.height;
+      lienzo.style.width = `${vista.width / ppp}px`;
+      hoja.appendChild(lienzo);
+      hojas.appendChild(hoja);
+      if (n === 1) actualizarPagina();
+      await pag.render({ canvasContext: lienzo.getContext("2d"), viewport: vista }).promise;
+    }
+  }
+
+  function actualizarPagina() {
+    if (!docPdf) return;
+    const medio = hojas.getBoundingClientRect().top + hojas.clientHeight / 3;
+    let actual = 1;
+    hojas.querySelectorAll(".visor-hoja").forEach((h) => { if (h.getBoundingClientRect().top <= medio) actual = +h.dataset.n; });
+    $("visor-pagina").textContent = `${t("pdf_pagina")} ${String(actual).padStart(2, "0")} / ${String(docPdf.numPages).padStart(2, "0")}`;
+  }
+  hojas.addEventListener("scroll", actualizarPagina, { passive: true });
+
+  function cambiarZoom(paso) {
+    if (!docPdf) return;
+    const nuevo = Math.round(Math.min(3, Math.max(0.5, zoomPdf + paso)) * 100) / 100;
+    if (nuevo === zoomPdf) return;
+    const pos = hojas.scrollTop / (hojas.scrollHeight || 1);
+    zoomPdf = nuevo;
+    $("visor-zoom").textContent = `${Math.round(zoomPdf * 100)}%`;
+    turnoPdf++;
+    pintarPdf().then(() => {});
+    requestAnimationFrame(() => { hojas.scrollTop = pos * hojas.scrollHeight; });
+  }
+  $("visor-acercar").addEventListener("click", () => cambiarZoom(0.25));
+  $("visor-alejar").addEventListener("click", () => cambiarZoom(-0.25));
+  $("visor-cerrar").addEventListener("click", () => visor.close());
+  visor.addEventListener("click", (e) => { if (e.target === visor) visor.close(); });
+  visor.addEventListener("close", () => { turnoPdf++; docPdf?.destroy(); docPdf = null; hojas.innerHTML = ""; });
 
   // ---------- Partículas conectadas (rojo/cian) ----------
   const cv = $("particulas"), ctx = cv.getContext("2d");

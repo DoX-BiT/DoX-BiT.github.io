@@ -489,3 +489,56 @@ dialog li::before { content: "› "; color: var(--cian); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; }
 }
+
+/* Botón PDF de las tarjetas */
+.boton-pdf { background: rgba(255, 43, 43, .08); color: var(--rojo); box-shadow: inset 0 0 0 1px rgba(255, 43, 43, .55); }
+.boton-pdf:hover { background: rgba(255, 43, 43, .2); box-shadow: inset 0 0 0 1px var(--rojo), 0 0 18px rgba(255, 43, 43, .45); }
+
+/* Visor de PDF */
+dialog.visor-pdf {
+  width: min(1100px, 96vw); max-width: none; height: 94vh; max-height: 94vh; padding: 0; overflow: hidden;
+  display: none; flex-direction: column;
+  border: 1px solid var(--rojo); box-shadow: 0 0 60px rgba(255, 43, 43, .35), inset 0 0 0 1px rgba(56, 240, 216, .08);
+}
+dialog.visor-pdf[open] { display: flex; animation: visor-entra .35s ease-out; }
+@keyframes visor-entra { from { opacity: 0; transform: scale(.96) translateY(12px); } to { opacity: 1; transform: none; } }
+.visor-barra {
+  display: flex; align-items: center; gap: 1rem; padding: .7rem 1rem; flex-wrap: wrap;
+  background: linear-gradient(90deg, rgba(255, 43, 43, .14), rgba(16, 16, 22, .95) 40%, rgba(56, 240, 216, .08));
+  border-bottom: 1px solid var(--rojo); font-family: var(--tecno); font-size: .72rem; letter-spacing: 2px;
+}
+.visor-titulo { color: var(--blanco); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase; }
+.visor-pagina { color: var(--cian); text-shadow: 0 0 8px rgba(56, 240, 216, .6); }
+.visor-controles { display: flex; align-items: center; gap: .4rem; }
+.visor-zoom { color: var(--gris); min-width: 3.4em; text-align: center; }
+.visor-boton {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; cursor: pointer;
+  background: rgba(56, 240, 216, .06); color: var(--cian); border: 1px solid rgba(56, 240, 216, .4);
+  font-size: 1rem; font-family: var(--tecno); text-decoration: none;
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+}
+.visor-boton:hover { background: rgba(56, 240, 216, .2); }
+.visor-cerrar { color: var(--rojo); border-color: rgba(255, 43, 43, .5); background: rgba(255, 43, 43, .06); }
+.visor-cerrar:hover { background: rgba(255, 43, 43, .22); }
+.visor-hojas {
+  flex: 1; overflow: auto; padding: 1.2rem 1rem 2rem; display: flex; flex-direction: column; align-items: center; gap: 1.2rem;
+  background: radial-gradient(ellipse at top, rgba(255, 43, 43, .08), transparent 60%),
+              repeating-linear-gradient(0deg, rgba(56, 240, 216, .035) 0 1px, transparent 1px 32px),
+              repeating-linear-gradient(90deg, rgba(56, 240, 216, .035) 0 1px, transparent 1px 32px), var(--negro);
+  scrollbar-color: var(--rojo) var(--panel);
+}
+.visor-hoja { position: relative; max-width: none; box-shadow: 0 0 0 1px rgba(255, 43, 43, .45), 0 0 26px rgba(255, 43, 43, .25); background: #fff; }
+.visor-hoja canvas { display: block; }
+.visor-hoja::after {
+  content: attr(data-n); position: absolute; top: 0; left: -1px; transform: translateY(-100%);
+  font-family: var(--tecno); font-size: .6rem; letter-spacing: 2px; color: var(--rojo); padding: 0 .4rem .15rem;
+}
+.visor-carga { margin: auto; display: grid; justify-items: center; gap: 1rem; text-align: center; font-family: var(--tecno); font-size: .8rem; letter-spacing: 3px; color: var(--cian); padding: 2rem; }
+.visor-progreso { width: min(320px, 70vw); height: 6px; background: rgba(56, 240, 216, .12); border: 1px solid rgba(56, 240, 216, .35); }
+.visor-progreso i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--rojo), var(--cian)); box-shadow: 0 0 12px var(--cian); transition: width .2s; }
+.visor-carga b { color: var(--rojo); }
+@media (max-width: 560px) {
+  dialog.visor-pdf { width: 100vw; height: 100vh; max-height: 100vh; max-width: 100vw; border: 0; }
+  .visor-titulo { flex-basis: 100%; }
+  .visor-hojas { padding: 1rem .4rem 2rem; }
+}

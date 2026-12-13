@@ -2,7 +2,7 @@
 // No necesitas editar este archivo.
 window.cargarDesdeGithub = async function (usuario) {
   const API = "https://api.github.com";
-  const CLAVE = `doxbit-cache-v3-${usuario.toLowerCase()}`;
+  const CLAVE = `doxbit-cache-v4-${usuario.toLowerCase()}`;
   const DURACION = 30 * 60 * 1000; // guarda los datos 30 minutos para no gastar el límite de GitHub
 
   try {
@@ -76,7 +76,7 @@ window.cargarDesdeGithub = async function (usuario) {
   const rutaRaw = (r, ruta) =>
     `https://raw.githubusercontent.com/${r.full_name}/${r.default_branch}/${ruta.split("/").map(encodeURIComponent).join("/")}`;
 
-  async function imagenDe(r) {
+  async function imagenDe(r, arbol) {
     try {
       const readme = await pedir(`${API}/repos/${r.full_name}/readme`);
       const bytes = Uint8Array.from(atob(readme.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
@@ -92,23 +92,29 @@ window.cargarDesdeGithub = async function (usuario) {
         return rutaRaw(r, u.startsWith("/") ? limpia : carpeta + limpia);
       }
     } catch {}
-    try {
-      const arbol = await pedir(`${API}/repos/${r.full_name}/git/trees/${r.default_branch}?recursive=1`);
-      const img = (arbol.tree || []).find((f) => f.type === "blob" && esImagen(f.path) && !/(^|\/)icon\.png$/i.test(f.path));
-      if (img) return rutaRaw(r, img.path);
-    } catch {}
-    return "";
+    const img = arbol.find((f) => f.type === "blob" && esImagen(f.path) && !/(^|\/)icon\.png$/i.test(f.path));
+    return img ? rutaRaw(r, img.path) : "";
   }
+
+  // PDF del repositorio (manuales primero, y los de la carpeta principal antes)
+  const pdfDe = (r, arbol) => {
+    const pdfs = arbol.filter((f) => f.type === "blob" && /\.pdf$/i.test(f.path));
+    if (!pdfs.length) return null;
+    const nota = (f) => (/manual|guia|guide|instruc/i.test(f.path) ? 0 : 2) + (f.path.includes("/") ? 1 : 0);
+    const f = pdfs.sort((a, b) => nota(a) - nota(b))[0];
+    return { url: rutaRaw(r, f.path), nombre: f.path.split("/").pop() };
+  };
 
   const nombreBonito =(n) => n.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
   const programas = await Promise.all(
     repos.map(async (r) => {
       let rel = null;
-      const [releases, imagen] = await Promise.all([
+      const [releases, arbol] = await Promise.all([
         pedir(`${API}/repos/${r.full_name}/releases?per_page=1`).catch(() => []),
-        imagenDe(r),
+        pedir(`${API}/repos/${r.full_name}/git/trees/${r.default_branch}?recursive=1`).then((a) => a.tree || []).catch(() => []),
       ]);
+      const imagen = await imagenDe(r, arbol);
       rel = releases[0] || null;
       const archivos = rel?.assets || [];
       const archivo = elegirArchivo(archivos);
@@ -118,6 +124,7 @@ window.cargarDesdeGithub = async function (usuario) {
         icono: `https://raw.githubusercontent.com/${r.full_name}/${r.default_branch}/icon.png`,
         iconoAlt: emojis[r.language] || "📦",
         imagen,
+        pdf: pdfDe(r, arbol),
         version: rel ? rel.tag_name.replace(/^v/i, "") : "",
         fecha: (rel?.published_at || r.pushed_at || "").slice(0, 10),
         categoria: temas[0] ? nombreBonito(temas[0]) : r.language || "Software",

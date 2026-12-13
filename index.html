@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css?v=10">
+  <link rel="stylesheet" href="css/estilos.css?v=11">
 </head>
 <body class="con-entrada">
   <!-- Intro automática: desaparece sola en unos segundos (un clic la salta) -->
@@ -135,10 +135,26 @@
     <div id="detalle-contenido"></div>
   </dialog>
 
-  <script src="js/idiomas.js?v=10"></script>
-  <script src="js/programas.js?v=10"></script>
-  <script src="js/github.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <!-- Visor de PDF con el estilo de la web -->
+  <dialog id="visor-pdf" class="visor-pdf">
+    <div class="visor-barra">
+      <span class="visor-titulo" id="visor-titulo"></span>
+      <span class="visor-pagina" id="visor-pagina"></span>
+      <div class="visor-controles">
+        <button class="visor-boton" id="visor-alejar" data-i18n-aria="pdf_alejar" aria-label="Alejar">−</button>
+        <span class="visor-zoom" id="visor-zoom">100%</span>
+        <button class="visor-boton" id="visor-acercar" data-i18n-aria="pdf_acercar" aria-label="Acercar">+</button>
+        <a class="visor-boton visor-bajar" id="visor-descargar" href="#" download data-i18n-aria="pdf_descargar" aria-label="Descargar PDF">⬇</a>
+        <button class="visor-boton visor-cerrar" id="visor-cerrar" data-i18n-aria="cerrar" aria-label="Cerrar">✕</button>
+      </div>
+    </div>
+    <div class="visor-hojas" id="visor-hojas"></div>
+  </dialog>
+
+  <script src="js/idiomas.js?v=11"></script>
+  <script src="js/programas.js?v=11"></script>
+  <script src="js/github.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
   <!-- Contador de visitas (GoatCounter, sin cookies) -->
   <script data-goatcounter="https://dox-bit.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
