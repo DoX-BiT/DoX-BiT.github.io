@@ -5,18 +5,30 @@ window.cargarDesdeGithub = async function (usuario) {
   const CLAVE = `doxbit-cache-v4-${usuario.toLowerCase()}`;
   const DURACION = 30 * 60 * 1000; // guarda los datos 30 minutos para no gastar el límite de GitHub
 
+  let guardado = null;
   try {
-    const g = JSON.parse(localStorage.getItem(CLAVE));
-    if (g && Date.now() - g.t < DURACION) return g.datos;
+    guardado = JSON.parse(localStorage.getItem(CLAVE));
+    if (guardado && Date.now() - guardado.t < DURACION) return guardado.datos;
   } catch {}
 
+  // Si GitHub corta por el límite de consultas (403/429), los datos quedarían incompletos:
+  // en ese caso se usa la última copia buena guardada y no se guarda la incompleta.
+  let incompleto = false;
   const pedir = async (url) => {
     const r = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+    if (r.status === 403 || r.status === 429) incompleto = true;
     if (!r.ok) throw new Error(`GitHub respondió ${r.status}`);
     return r.json();
   };
 
-  const repos = (await pedir(`${API}/users/${encodeURIComponent(usuario)}/repos?per_page=100&sort=pushed`)).filter(
+  let lista;
+  try {
+    lista = await pedir(`${API}/users/${encodeURIComponent(usuario)}/repos?per_page=100&sort=pushed`);
+  } catch (e) {
+    if (guardado?.datos) return guardado.datos;
+    throw e;
+  }
+  const repos = lista.filter(
     (r) =>
       !r.fork &&
       !r.archived &&
@@ -144,6 +156,7 @@ window.cargarDesdeGithub = async function (usuario) {
   // Primero los que tienen descarga, luego por fecha más reciente
   programas.sort((a, b) => (!!b.descarga - !!a.descarga) || b.fecha.localeCompare(a.fecha));
 
+  if (incompleto) return guardado?.datos || programas;
   try { localStorage.setItem(CLAVE, JSON.stringify({ t: Date.now(), datos: programas })); } catch {}
   return programas;
 };
