@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css?v=8">
+  <link rel="stylesheet" href="css/estilos.css?v=9">
 </head>
 <body class="con-entrada">
   <!-- Intro automática: desaparece sola en unos segundos (un clic la salta) -->
@@ -105,11 +105,22 @@
       <h2 data-i18n="sobre">Sobre mí</h2>
       <span class="linea"></span>
     </div>
-    <div class="terminal">
-      <div class="terminal-barra"><span></span><span></span><span></span> dox-bit@sistema:~</div>
-      <p><span class="prompt">$</span> <span data-i18n="cmd_cat">cat sobre_mi.txt</span></p>
-      <p id="texto-sobre-mi"></p>
-      <p><span class="prompt">$</span> <a id="enlace-github" href="#" target="_blank" rel="noopener" data-i18n="cmd_github">abrir github --perfil</a><span class="cursor">█</span></p>
+    <div class="sobre-mi-fila">
+      <figure class="retrato">
+        <div class="retrato-marco">
+          <img src="img/yo.webp" alt="DOX-BIT" loading="lazy">
+          <span class="retrato-escaneo" aria-hidden="true"></span>
+        </div>
+        <span class="esq e1" aria-hidden="true"></span><span class="esq e2" aria-hidden="true"></span>
+        <span class="esq e3" aria-hidden="true"></span><span class="esq e4" aria-hidden="true"></span>
+        <figcaption><span class="punto"></span> ID://DOX-BIT <span class="estado">ONLINE</span></figcaption>
+      </figure>
+      <div class="terminal">
+        <div class="terminal-barra"><span></span><span></span><span></span> dox-bit@sistema:~</div>
+        <p><span class="prompt">$</span> <span data-i18n="cmd_cat">cat sobre_mi.txt</span></p>
+        <p id="texto-sobre-mi"></p>
+        <p><span class="prompt">$</span> <a id="enlace-github" href="#" target="_blank" rel="noopener" data-i18n="cmd_github">abrir github --perfil</a><span class="cursor">█</span></p>
+      </div>
     </div>
   </section>
 
@@ -124,10 +135,10 @@
     <div id="detalle-contenido"></div>
   </dialog>
 
-  <script src="js/idiomas.js?v=8"></script>
-  <script src="js/programas.js?v=8"></script>
-  <script src="js/github.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="js/idiomas.js?v=9"></script>
+  <script src="js/programas.js?v=9"></script>
+  <script src="js/github.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
   <!-- Contador de visitas (GoatCounter, sin cookies) -->
   <script data-goatcounter="https://dox-bit.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
