@@ -465,7 +465,7 @@
       .catch((err) => {
         console.warn("GitHub:", err);
         errorGithub = true;
-        iniciar(extra);
+        iniciar(SITIO.mostrarTambienManuales ? extra : []);
       });
   } else {
     iniciar(extra);

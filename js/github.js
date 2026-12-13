@@ -5,6 +5,18 @@ window.cargarDesdeGithub = async function (usuario) {
   const CLAVE = `doxbit-cache-v4-${usuario.toLowerCase()}`;
   const DURACION = 30 * 60 * 1000; // guarda los datos 30 minutos para no gastar el límite de GitHub
 
+  // 1º: la lista que GitHub Actions guarda en la propia web cada 30 minutos
+  // (datos/programas.json). Así los visitantes no gastan consultas de GitHub.
+  if (!window.__generando) {
+    try {
+      const r = await fetch(`datos/programas.json?v=${Math.floor(Date.now() / 300000)}`);
+      if (r.ok) {
+        const d = await r.json();
+        if (Array.isArray(d.programas) && d.programas.length) return d.programas;
+      }
+    } catch {}
+  }
+
   let guardado = null;
   try {
     guardado = JSON.parse(localStorage.getItem(CLAVE));
@@ -156,6 +168,7 @@ window.cargarDesdeGithub = async function (usuario) {
   // Primero los que tienen descarga, luego por fecha más reciente
   programas.sort((a, b) => (!!b.descarga - !!a.descarga) || b.fecha.localeCompare(a.fecha));
 
+  window.__cargaIncompleta = incompleto;
   if (incompleto) return guardado?.datos || programas;
   try { localStorage.setItem(CLAVE, JSON.stringify({ t: Date.now(), datos: programas })); } catch {}
   return programas;
